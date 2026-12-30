@@ -1,4 +1,4 @@
-"""Alembic environment for the EKE Ops database."""
+"""Alembic environment for the NVT Ops database."""
 
 from logging.config import fileConfig
 import os

@@ -1,17 +1,17 @@
-# EKE-Infra
+# NVT-Infra
 
-Independent PostgreSQL development service for EKE Ops. This project owns the PostgreSQL container, persistent volume and one-time development database initialization. It owns the application schema, Alembic migrations and synthetic development fixtures.
+Independent PostgreSQL development service for NVT Ops. This project owns the PostgreSQL container, persistent volume and one-time development database initialization. It owns the application schema, Alembic migrations and synthetic development fixtures.
 
 ```sh
 cp .env.example .env
 docker compose up -d
 ```
 
-The service creates the Docker network named by `DATABASE_NETWORK_NAME`; the backend joins that network and must use the same name. Set matching database credentials and database name in the backend connection URL. Start this service and wait for `migrate` to finish successfully before starting the backend. The root EKE-Ops Compose project coordinates that dependency automatically.
+The service creates the Docker network named by `DATABASE_NETWORK_NAME`; the backend joins that network and must use the same name. Set matching database credentials and database name in the backend connection URL. Start this service and wait for `migrate` to finish successfully before starting the backend. The root NVT-Ops Compose project coordinates that dependency automatically.
 
-The default volume name `eke-ops_postgres_data` preserves the previous backend Compose data. The published PostgreSQL address comes from `POSTGRES_BIND_ADDRESS` and `POSTGRES_PORT`. Use `POSTGRES_INTERNAL_HOST` and `POSTGRES_CONTAINER_PORT` for connections on the Docker network, including `DATABASE_MIGRATION_URL` and the API's `COMPOSE_DATABASE_URL`. Existing volumes retain their original PostgreSQL credentials; editing `.env` does not change them. Do not run the previous backend database Compose service at the same time.
+New installations use the `nvt-ops_postgres_data` volume. For an existing installation, keep its physical volume in `POSTGRES_VOLUME_NAME`, database role, password, and connection URLs. Back up PostgreSQL and stop the old API and worker before running the new migrations. Revision `0015_nvt_schema` renames the existing schema in place and preserves its data. To copy an existing database to a new database name on the same volume, set `LEGACY_POSTGRES_DB` to the source database and point `POSTGRES_DB` and the connection URLs to the target. Keep the source database until verification is complete. The published PostgreSQL address comes from `POSTGRES_BIND_ADDRESS` and `POSTGRES_PORT`. Use `POSTGRES_INTERNAL_HOST` and `POSTGRES_CONTAINER_PORT` for connections on the Docker network, including `DATABASE_MIGRATION_URL` and the API's `COMPOSE_DATABASE_URL`. Existing volumes retain their original PostgreSQL credentials; editing `.env` does not change them. Do not run the previous backend database Compose service at the same time.
 
-If the development database is absent and a legacy `eke_ops` database exists, `db-init` copies it once; it does not synchronize subsequent changes. Stop writers to the old database during the copy. If the target already exists it is never replaced. Back up important data before migration. Initialization is for local development, not a backup or production migration strategy.
+If the development database is absent and a legacy `nvt_ops` database exists, `db-init` copies it once; it does not synchronize subsequent changes. Stop writers to the old database during the copy. If the target already exists it is never replaced. Back up important data before migration. Initialization is for local development, not a backup or production migration strategy.
 
 To stop the standalone database without deleting its volume, run `docker compose down` after stopping dependent services. Compose runs `migrate` after database initialization. It applies Alembic migrations before the API starts in the combined stack. Set `DATABASE_MIGRATION_URL` to a SQLAlchemy PostgreSQL URL with credentials matching this service; `postgres` is its container hostname.
 
@@ -69,9 +69,9 @@ deleted while documents refer to them.
 
 The optional `compose.qdrant.yaml` overlay provides Qdrant for dense and hybrid
 search. From the workspace root, run
-`docker compose -f compose.yaml -f EKE-Infra/compose.qdrant.yaml up --build`.
+`docker compose -f compose.yaml -f NVT-Infra/compose.qdrant.yaml up --build`.
 Qdrant binds to `127.0.0.1:6333` by default. Its collections are projections:
-rebuild them from PostgreSQL with `uv run eke-ops-index` in EKE-Server.
+rebuild them from PostgreSQL with `uv run nvt-ops-index` in NVT-Server.
 
 The optional `compose.graph.yaml` overlay provides Neo4j. From the workspace root,
 set `NEO4J_PASSWORD` in the shell environment and start Compose with the overlay.

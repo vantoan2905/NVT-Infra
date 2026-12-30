@@ -15,14 +15,14 @@ fi
 
 if database_exists "$LEGACY_POSTGRES_DB"; then
   echo 'Copying the existing database to the configured development database.'
-  pg_dump --format=custom --no-owner --no-privileges -d "$LEGACY_POSTGRES_DB" -f /tmp/eke-ops.dump
+  pg_dump --format=custom --no-owner --no-privileges -d "$LEGACY_POSTGRES_DB" -f /tmp/nvt-ops.dump
   createdb -T template0 "$POSTGRES_DB"
-  if ! pg_restore --exit-on-error --no-owner --no-privileges -d "$POSTGRES_DB" /tmp/eke-ops.dump; then
+  if ! pg_restore --exit-on-error --no-owner --no-privileges -d "$POSTGRES_DB" /tmp/nvt-ops.dump; then
     echo 'Database copy failed; removing the incomplete new database.' >&2
     dropdb "$POSTGRES_DB"
     exit 1
   fi
-  rm -f /tmp/eke-ops.dump
+  rm -f /tmp/nvt-ops.dump
 else
   echo 'Creating an empty development database.'
   createdb -T template0 "$POSTGRES_DB"
